@@ -2,6 +2,11 @@
 
 Turn-based system design combat. Pick the right architecture trade-off to damage Incident Bosses and level mastery tracks.
 
+
+## Animated prototype
+
+[Pixel Quest](https://clarkngo.github.io/animation-styles/pixel-quest/) replays the Thundering Herd fight as a 16-bit battle, using that boss's own question cards, damage, heals and uptime penalties.
+
 ## Local
 
 ```bash

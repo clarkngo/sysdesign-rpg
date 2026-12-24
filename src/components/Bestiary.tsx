@@ -6,6 +6,11 @@ import {
   type BestiaryEntry,
 } from '../game/bestiary'
 
+// Animated prototypes built from a boss's own data (animation-styles repo).
+const ANIMATED: Record<string, string> = {
+  'thundering-herd': 'https://clarkngo.github.io/animation-styles/pixel-quest/',
+}
+
 interface Props {
   onBack: () => void
   onEngage?: (bossId: string) => void
@@ -158,6 +163,18 @@ function BestiaryDetail({
         <p>{entry.weakness}</p>
         <h3>Field notes</h3>
         <p>{entry.fieldNotes}</p>
+        {ANIMATED[entry.bossId] && (
+          <p>
+            <a
+              className="bestiary-animated"
+              href={ANIMATED[entry.bossId]}
+              target="_blank"
+              rel="noopener"
+            >
+              Watch this fight as a 16-bit battle ↗
+            </a>
+          </p>
+        )}
         <h3>Mastery tracks</h3>
         <ul className="bestiary-tags">
           {entry.masteryTracks.map((m) => (
