@@ -637,10 +637,30 @@
   animation: bob 2.2s ease-in-out infinite;
 }
 
-.fighter.foe.defeated {
+/* Fade the beast, not its death effect (sprite-fx lives inside .fighter.foe). */
+.fighter.foe.defeated > :not(.sprite-fx) {
   opacity: 0.35;
   transform: translateY(12px) rotate(8deg);
   transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+/* pixelfx sprite-sheet effects (see SpriteFx.tsx). A zero-size anchor scaled up
+   in whole pixels so the art stays crisp. */
+.sprite-fx {
+  --fx-scale: 2;
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+  transform: scale(var(--fx-scale));
+  transform-origin: 0 0;
+}
+
+.sprite-fx-frame {
+  position: absolute;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
 .fighter.foe.defeated img {
@@ -1250,6 +1270,10 @@
 
   .fighter.foe img {
     max-height: min(160px, 32vh);
+  }
+
+  .sprite-fx {
+    --fx-scale: 1;
   }
 
   .solve-panel {

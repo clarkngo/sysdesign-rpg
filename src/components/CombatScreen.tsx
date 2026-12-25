@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import combatBg from '../assets/combat-bg.png'
 import heroArt from '../assets/hero.png'
 import { BOSS_ART } from '../game/bestiary'
@@ -15,6 +15,19 @@ import {
 import { MASTERY_LABELS } from '../game/encounters'
 import type { Phase, ResolveResult } from '../game/useEncounter'
 import FlowPuzzle from './FlowPuzzle'
+import SpriteFx, { type FxName } from './SpriteFx'
+
+interface ActiveFx {
+  id: number
+  name: FxName
+  target: 'hero' | 'foe'
+}
+
+/** Where each effect's core lands, relative to the fighter it plays on. */
+const FX_ANCHOR: Record<ActiveFx['target'], { left: string; top: string }> = {
+  hero: { left: '50%', top: '45%' },
+  foe: { left: '50%', top: '62%' },
+}
 
 const ENEMY_ART = BOSS_ART
 
@@ -86,17 +99,50 @@ export default function CombatScreen({
   const isFlow = card ? isFlowCard(card) : false
   const isMcq = card ? isMcqCard(card) : false
   const enemyArt = ENEMY_ART[artKey]
+  const [activeFx, setActiveFx] = useState<ActiveFx[]>([])
+  const fxSeq = useRef(0)
+  const spawnFx = (name: FxName, target: ActiveFx['target']) =>
+    setActiveFx((list) => [...list, { id: ++fxSeq.current, name, target }])
+  const clearFx = (id: number) =>
+    setActiveFx((list) => list.filter((fx) => fx.id !== id))
+
   useEffect(() => {
     if (!lastResult) return
     const key = `${lastResult.kind}-${lastResult.choice}-${lastResult.submittedOrder?.join(',')}-${lastResult.correct}-${lastResult.damageDealt}`
     if (lastSfxKey.current === key) return
     lastSfxKey.current = key
     void playSfx(lastResult.correct ? 'hit' : 'miss')
+    if (lastResult.correct) {
+      // Clean solve (no hint) lands a crit burst; a hinted solve is a plain slash.
+      spawnFx(hintUsed ? 'slash' : 'crit', 'foe')
+    } else {
+      spawnFx('hurt', 'hero')
+    }
+    // hintUsed is read at resolve time only; it must not retrigger the effect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastResult])
 
   useEffect(() => {
     if (phase === 'victory') void playSfx('victory')
   }, [phase])
+
+  const wasDefeated = useRef(defeated)
+  useEffect(() => {
+    if (defeated && !wasDefeated.current) spawnFx('defeat', 'foe')
+    wasDefeated.current = defeated
+  }, [defeated])
+
+  const fxLayer = (target: ActiveFx['target']) =>
+    activeFx
+      .filter((fx) => fx.target === target)
+      .map((fx) => (
+        <SpriteFx
+          key={fx.id}
+          name={fx.name}
+          {...FX_ANCHOR[target]}
+          onDone={() => clearFx(fx.id)}
+        />
+      ))
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -199,6 +245,7 @@ export default function CombatScreen({
           <div className="fighter hero">
             <img src={heroArt} alt="Cloud Architect" />
             <div className="uptime-chip">Uptime {uptime.toFixed(2)}%</div>
+            {fxLayer('hero')}
           </div>
 
           <div className={`fighter foe ${defeated ? 'defeated' : ''}`}>
@@ -215,6 +262,7 @@ export default function CombatScreen({
               </span>
             </div>
             <img src={enemyArt} alt={enemyName} />
+            {fxLayer('foe')}
           </div>
         </div>
 
