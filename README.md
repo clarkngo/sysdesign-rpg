@@ -20,6 +20,8 @@ npm run dev
 
 Retired art lives under [`src/assets/archive/`](src/assets/archive/) — never delete/replace assets without archiving first.
 
+**Combat VFX:** hit, crit, hurt and defeat effects are [pixelfx](https://github.com/patch-gg/pixelfx) sprite sheets (MIT) in `src/assets/fx/`, played by `src/components/SpriteFx.tsx`. License and render commands: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
 **Process-flow cards:** order request-path hops (see [`docs/design-decisions/process-flow-learning.md`](docs/design-decisions/process-flow-learning.md)).
 
 - Autosaves to **localStorage** after every action (works on GitHub Pages).
