@@ -4,3 +4,4 @@ dist
 *.local
 reference.png
 tsconfig.tsbuildinfo
+.vite/
