@@ -93,6 +93,10 @@ function FightSession({
   )
 }
 
+const PIXELFX_URL = 'https://github.com/patch-gg/pixelfx'
+const CREDITS_URL =
+  'https://github.com/clarkngo/sysdesign-rpg/blob/main/THIRD_PARTY_NOTICES.md'
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>('hub')
   const [difficulty, setDifficulty] = useState<Difficulty>(() => loadDifficulty())
@@ -164,6 +168,17 @@ export default function App() {
           }}
         />
       )}
+
+      <footer className="shell-footer">
+        Combat effects by{' '}
+        <a href={PIXELFX_URL} target="_blank" rel="noopener noreferrer">
+          pixelfx
+        </a>{' '}
+        (MIT) ·{' '}
+        <a href={CREDITS_URL} target="_blank" rel="noopener noreferrer">
+          Credits &amp; licenses
+        </a>
+      </footer>
     </div>
   )
 }

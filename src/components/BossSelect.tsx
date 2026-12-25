@@ -1,6 +1,17 @@
 import type { BossEncounter, Difficulty } from '../game/encounters'
 import { BOSS_ART } from '../game/bestiary'
 import { loadSave } from '../game/save'
+import { useRef, useState } from 'react'
+import SpriteFx, { type FxName } from './SpriteFx'
+
+/** Hovering or focusing a card lands a hit on its boss; repeat hovers alternate. */
+const HOVER_FX: FxName[] = ['crit', 'slash']
+
+interface CardFx {
+  id: number
+  bossId: string
+  name: FxName
+}
 
 interface Props {
   bosses: BossEncounter[]
@@ -18,6 +29,15 @@ export default function BossSelect({
   onOpenBestiary,
 }: Props) {
   const save = loadSave()
+  const [cardFx, setCardFx] = useState<CardFx | null>(null)
+  const fxSeq = useRef(0)
+
+  function playCardFx(bossId: string) {
+    // Let an effect finish before replaying it on the same card.
+    if (cardFx?.bossId === bossId) return
+    const id = fxSeq.current++
+    setCardFx({ id, bossId, name: HOVER_FX[id % HOVER_FX.length] })
+  }
 
   return (
     <section className="hub">
@@ -58,12 +78,30 @@ export default function BossSelect({
         {bosses.map((boss) => {
           const hasSave = save?.bossId === boss.id && save.phase !== 'victory'
           return (
-            <article key={boss.id} className="boss-card">
-              <img
-                src={BOSS_ART[boss.artKey]}
-                alt=""
-                className="boss-card-art"
-              />
+            <article
+              key={boss.id}
+              className="boss-card"
+              onMouseEnter={() => playCardFx(boss.id)}
+              onFocus={() => playCardFx(boss.id)}
+            >
+              <div className="boss-card-stage">
+                <img
+                  src={BOSS_ART[boss.artKey]}
+                  alt=""
+                  className="boss-card-art"
+                />
+                {cardFx?.bossId === boss.id && (
+                  <SpriteFx
+                    key={cardFx.id}
+                    name={cardFx.name}
+                    left="50%"
+                    top="50%"
+                    onDone={() =>
+                      setCardFx((fx) => (fx?.id === cardFx.id ? null : fx))
+                    }
+                  />
+                )}
+              </div>
               <div className="boss-card-body">
                 <h2>{boss.name}</h2>
                 <p className="boss-threat">{boss.threatType}</p>

@@ -111,7 +111,13 @@
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
 }
 
+.boss-card-stage {
+  position: relative;
+  overflow: hidden;
+}
+
 .boss-card-art {
+  display: block;
   width: 100%;
   height: 180px;
   object-fit: contain;
@@ -647,13 +653,12 @@
 /* pixelfx sprite-sheet effects (see SpriteFx.tsx). A zero-size anchor scaled up
    in whole pixels so the art stays crisp. */
 .sprite-fx {
-  --fx-scale: 2;
   position: absolute;
   width: 0;
   height: 0;
   z-index: 3;
   pointer-events: none;
-  transform: scale(var(--fx-scale));
+  transform: scale(var(--fx-scale, 2));
   transform-origin: 0 0;
 }
 
@@ -1215,6 +1220,25 @@
   font-weight: 700;
 }
 
+.shell-footer {
+  grid-column: 1 / -1;
+  padding: 6px 0 2px;
+  text-align: center;
+  font-size: 0.74rem;
+  color: #8fa3c0;
+}
+
+.shell-footer a {
+  color: #b8cbe6;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.shell-footer a:hover,
+.shell-footer a:focus-visible {
+  color: #e8f0ff;
+}
+
 .dash-footer {
   display: flex;
   align-items: flex-start;
@@ -1272,7 +1296,7 @@
     max-height: min(160px, 32vh);
   }
 
-  .sprite-fx {
+  .battle-stage {
     --fx-scale: 1;
   }
 
