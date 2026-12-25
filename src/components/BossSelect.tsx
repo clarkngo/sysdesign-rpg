@@ -2,6 +2,7 @@ import type { BossEncounter, Difficulty } from '../game/encounters'
 import { BOSS_ART } from '../game/bestiary'
 import { loadSave } from '../game/save'
 import { useRef, useState } from 'react'
+import DemoStrip from './DemoStrip'
 import SpriteFx, { type FxName } from './SpriteFx'
 
 /** Hovering or focusing a card lands a hit on its boss; repeat hovers alternate. */
@@ -48,6 +49,8 @@ export default function BossSelect({
           clearer questions and answers.
         </p>
       </header>
+
+      <DemoStrip bosses={bosses} />
 
       <div className="hub-toolbar">
         <div className="difficulty-toggle" role="group" aria-label="Difficulty">
